@@ -1,17 +1,37 @@
 # Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Production build
+/build
+dist/
 
 # Logs
 *.log
+npm-debug.log*
 
 # Environment
 .env
 .env.local
+.env*.local
+
+# Data dumps from collectors
+/data/raw/
+*.csv.tmp
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Build output
-dist/
-build/
+# Editor
+.vscode/
+.idea/
+
+# Misc
+*.tsbuildinfo

@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+.card {
+  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+}
+
+.table-wrap {
+  @apply overflow-x-auto rounded-xl border border-slate-200 bg-white;
+}
+
+table.data {
+  @apply w-full text-sm;
+}
+table.data thead th {
+  @apply bg-slate-100 px-4 py-2 text-left font-semibold text-slate-600 whitespace-nowrap;
+}
+table.data tbody td {
+  @apply border-t border-slate-100 px-4 py-2 align-top;
+}
+table.data tbody tr:hover {
+  @apply bg-slate-50;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+}
+.badge-prefeitura {
+  @apply bg-emerald-100 text-emerald-800;
+}
+.badge-camara {
+  @apply bg-amber-100 text-amber-800;
+}
+.badge-federal {
+  @apply bg-sky-100 text-sky-800;
+}
