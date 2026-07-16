@@ -100,6 +100,14 @@ pip install -r collectors/pdf/requirements.txt
 sudo apt-get install tesseract-ocr tesseract-ocr-por   # Debian/Ubuntu
 ```
 
+### Conferir se a máquina está pronta
+
+```bash
+python collectors/pdf/doctor.py     # ou: npm run pdf2md:doctor
+```
+Imprime um relatório ✓/✗ do Python, das libs e do Tesseract (com o comando de
+correção de cada item que faltar).
+
 ### Uso
 
 ```bash

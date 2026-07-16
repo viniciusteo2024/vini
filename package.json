@@ -10,6 +10,7 @@
     "lint": "next lint",
     "collect": "tsx collectors/run.ts",
     "pdf2md": "python collectors/pdf/pdf_to_markdown.py",
+    "pdf2md:doctor": "python collectors/pdf/doctor.py",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
