@@ -15,13 +15,21 @@ import shutil
 import subprocess
 import sys
 
-OK = "\033[32m✓\033[0m"
-FALHA = "\033[31m✗\033[0m"
-AVISO = "\033[33m!\033[0m"
+# Windows (console cp1252) não encoda símbolos/acentos por padrão; força UTF-8.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+# Marcadores em ASCII puro, para funcionar em qualquer terminal (Win/mac/Linux).
+OK = "[ OK  ]"
+FALHA = "[FALHA]"
+AVISO = "[AVISO]"
 
 
 def linha(sinal, titulo, detalhe=""):
-    print(f" {sinal}  {titulo}" + (f"\n      {detalhe}" if detalhe else ""))
+    print(f" {sinal}  {titulo}" + (f"\n          {detalhe}" if detalhe else ""))
 
 
 def main():

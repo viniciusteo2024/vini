@@ -25,6 +25,14 @@ import argparse
 import json
 import sys
 
+# Windows (console cp1252) não encoda acentos/símbolos por padrão; força UTF-8
+# em stdout/stderr para o Markdown e o JSON saírem corretos.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 
 def eprint(*a):
     print(*a, file=sys.stderr)
