@@ -38,7 +38,15 @@ def eprint(*a):
     print(*a, file=sys.stderr)
 
 
-def extrair(caminho, lang="por", force_ocr=False, min_chars=16, dpi=300):
+def _texto_layout(page):
+    # Texto na ordem de leitura, preservando as quebras de linha da página.
+    # Lê a camada de texto direto, sem detecção de tabela — nenhuma linha
+    # (ex.: transações de um extrato) é descartada.
+    return page.get_text("text", sort=True).strip()
+
+
+def extrair(caminho, lang="por", force_ocr=False, sem_tabelas=False,
+            min_chars=16, dpi=300):
     try:
         import fitz  # PyMuPDF
         import pymupdf4llm
@@ -61,12 +69,26 @@ def extrair(caminho, lang="por", force_ocr=False, min_chars=16, dpi=300):
     digitais = [i for i in range(n) if i not in escaneadas]
 
     partes = {}  # índice 0-based da página -> markdown
+    recuperadas = []  # páginas em que o Markdown perdeu conteúdo e caímos p/ texto
 
     # 2. Páginas digitais -> Markdown com tabelas (pymupdf4llm).
+    #    Rede de segurança: a detecção de tabela do pymupdf4llm às vezes
+    #    "engole" as linhas (extratos com listas longas e sombreamento
+    #    zebrado), deixando a página quase vazia mesmo tendo texto. Detectamos
+    #    isso comparando com o texto bruto e caímos para extração com layout.
     if digitais:
         chunks = pymupdf4llm.to_markdown(doc, pages=digitais, page_chunks=True)
         for idx, chunk in zip(digitais, chunks):
-            partes[idx] = (chunk.get("text") or "").rstrip()
+            md_page = (chunk.get("text") or "").rstrip()
+            if sem_tabelas:
+                partes[idx] = _texto_layout(doc[idx])
+                continue
+            bruto = doc[idx].get_text("text").strip()
+            if len(bruto) > len(md_page.strip()) * 1.4 + 100:
+                partes[idx] = _texto_layout(doc[idx])
+                recuperadas.append(idx + 1)
+            else:
+                partes[idx] = md_page
 
     # 3. Páginas escaneadas -> OCR.
     ocr_disponivel = True
@@ -87,6 +109,7 @@ def extrair(caminho, lang="por", force_ocr=False, min_chars=16, dpi=300):
         "paginas": n,
         "paginas_digitais": [i + 1 for i in digitais],
         "paginas_ocr": [i + 1 for i in sorted(escaneadas)],
+        "paginas_recuperadas": recuperadas,
         "ocr_disponivel": ocr_disponivel,
         "caracteres": len(markdown),
     }
@@ -105,13 +128,22 @@ def main():
         help="Força OCR em todas as páginas, ignorando a camada de texto.",
     )
     p.add_argument(
+        "--sem-tabelas",
+        action="store_true",
+        help="Desliga a detecção de tabela e extrai texto com layout em todas "
+             "as páginas (útil em extratos/listas longas).",
+    )
+    p.add_argument(
         "--json",
         action="store_true",
         help="Emite {markdown, meta} em JSON no stdout.",
     )
     args = p.parse_args()
 
-    markdown, meta = extrair(args.pdf, lang=args.lang, force_ocr=args.force_ocr)
+    markdown, meta = extrair(
+        args.pdf, lang=args.lang, force_ocr=args.force_ocr,
+        sem_tabelas=args.sem_tabelas,
+    )
 
     if args.json:
         json.dump({"markdown": markdown, "meta": meta}, sys.stdout, ensure_ascii=False)
@@ -122,7 +154,8 @@ def main():
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(markdown + "\n")
         eprint(f"[ok] {meta['paginas']} páginas -> {args.out} "
-               f"({len(meta['paginas_ocr'])} via OCR)")
+               f"({len(meta['paginas_ocr'])} via OCR, "
+               f"{len(meta['paginas_recuperadas'])} recuperadas)")
     else:
         sys.stdout.write(markdown + "\n")
 
