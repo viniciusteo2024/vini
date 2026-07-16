@@ -78,6 +78,41 @@ um ambiente com **acesso de rede liberado a esses hosts** — sua máquina, um
 GitHub Action, ou um ambiente com a política de rede ajustada. O ambiente do
 Claude Code na web, por padrão, bloqueia esses hosts.
 
+## PDF → Markdown (editais, contratos, folhas)
+
+Muitos documentos (editais, contratos, folhas) só existem em **PDF**. O módulo
+`collectors/pdf/` converte esses PDFs em **Markdown** pronto para indexar e
+pesquisar, preservando tabelas.
+
+- **Digital vs. escaneado**: cada página é classificada. Páginas com camada de
+  texto são extraídas com `pymupdf4llm` (boa fidelidade de tabela); páginas
+  escaneadas caem para **OCR** (Tesseract) automaticamente.
+- **Por que essa escolha**: `pymupdf4llm` entrega Markdown com tabelas melhor
+  que o `markitdown`, e é mais preciso que o `pdftotext`/Poppler puro (que só
+  gera texto). O Poppler é ótimo para texto, mas não estrutura Markdown; o
+  `markitdown` cobre muitos formatos, mas a extração de tabelas de PDF é fraca.
+
+### Instalação (uma vez)
+
+```bash
+pip install -r collectors/pdf/requirements.txt
+# OCR (opcional, para PDFs escaneados):
+sudo apt-get install tesseract-ocr tesseract-ocr-por   # Debian/Ubuntu
+```
+
+### Uso
+
+```bash
+# CLI Python direto:
+python collectors/pdf/pdf_to_markdown.py edital.pdf --out edital.md
+
+# Ou pelo pipeline Node (retorna { markdown, meta }):
+```
+```ts
+import { pdfParaMarkdown } from "./collectors/pdf/pdfToMarkdown";
+const { markdown, meta } = await pdfParaMarkdown("edital.pdf");
+```
+
 ## Deploy na Vercel
 
 1. Importe o repositório na Vercel.
