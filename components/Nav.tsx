@@ -8,6 +8,7 @@ const links = [
   { href: "/licitacoes", label: "Licitações" },
   { href: "/contratos", label: "Contratos" },
   { href: "/pesquisa", label: "Pesquisar" },
+  { href: "/pj-clt", label: "PJ × CLT" },
 ];
 
 export default function Nav() {
